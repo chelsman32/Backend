@@ -9,22 +9,23 @@
 :root{--bg:#f7f2eb;--card:#fff;--ink:#2b1d15;--tan:#c69c6d;--line:#e4d8c8}
 .dark{--bg:#17100c;--card:#241a14;--ink:#f3eadf;--line:#3d2e23}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
+html{scroll-behavior:smooth;scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif}
 nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg);box-shadow:0 2px 10px #0002}
 .logo{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--tan);border-radius:10px;background:#2b1d15;color:#fff;font:700 1.4rem 'Playfair Display',serif}
 .brand{font:700 1.2rem 'Playfair Display',serif;margin-right:auto}
-.pill{background:#2b1d15;color:#fff;border:1px solid var(--tan);border-radius:30px;padding:7px 14px;font:600 .8rem inherit}
-header{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:linear-gradient(#2b1d1599,#2b1d15dd),url(hero.jpg) center/cover,#4a3222}
+.pill,.tabs a{background:#2b1d15;color:#fff;border:1px solid var(--tan);border-radius:30px;padding:7px 14px;font-weight:600;font-size:.8rem;text-decoration:none}
+header{min-height:85vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:linear-gradient(#2b1d1599,#2b1d15dd),url(hero.jpg) center/cover,#4a3222}
 header .logo{width:76px;height:76px;font-size:2.8rem;border-radius:18px}
 .tag{color:var(--tan);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:16px 0 0}
 h1,h2{font-family:'Playfair Display',Georgia,serif}
 h1{font-size:clamp(3.2rem,15vw,5.5rem);line-height:1.1;margin:8px 0}
 .cta,.send{background:var(--tan);color:#201308;border:0;border-radius:8px;padding:15px 30px;font:700 1rem 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none}
 main{max-width:600px;margin:auto;padding:16px}
-h2{font-size:2rem;text-align:center;margin:40px 0 16px}
+h2{font-size:1.9rem;text-align:center;margin:40px 0 16px}
+.tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .dish{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.dish b{display:block;font:700 1.2rem 'Playfair Display',serif}
+.dish b{display:block;font:700 1.15rem 'Playfair Display',serif}
 .dish small{color:var(--tan);font-weight:700;font-size:1rem}
 .step{display:flex;align-items:center;gap:12px}
 .step button{width:40px;height:40px;border-radius:50%;border:2px solid var(--tan);background:none;color:var(--ink);font-size:1.3rem}
@@ -45,14 +46,22 @@ footer a{color:var(--tan)}
   <span class="logo">M</span>
   <p class="tag" data-t="tag">Made with love</p>
   <h1>Mitikuwa<br><span data-t="kind">Restaurant</span></h1>
-  <p data-t="intro">Fresh, delicious food, ordered in a few taps.</p>
+  <p data-t="intro">Traditional and modern Ethiopian dining.</p>
   <a class="cta" href="#food" data-t="explore">Explore Menu</a>
 </header>
 <main>
   <h2 id="food" data-t="menu">Our Menu</h2>
-  <div id="menu"></div>
+  <div class="tabs">
+    <a href="#traditional" data-t="traditional">Traditional</a>
+    <a href="#modern" data-t="modern">Modern</a>
+    <a href="#drinks" data-t="drinks">Drinks</a>
+  </div>
+  <section><h2 id="traditional" data-t="traditional">Traditional</h2><div id="list-traditional"></div></section>
+  <section><h2 id="modern" data-t="modern">Modern</h2><div id="list-modern"></div></section>
+  <section><h2 id="drinks" data-t="drinks">Drinks</h2><div id="list-drinks"></div></section>
 
   <h2 data-t="yours">Your Order</h2>
+  <p data-t="how">After ordering, you will see where to pay and can upload your payment screenshot.</p>
   <form id="order">
     <input name="name" data-p="name" placeholder="Your name" maxlength="80" required>
     <input name="phone" type="tel" data-p="phone" placeholder="Phone number" maxlength="30" required>
@@ -76,7 +85,7 @@ footer a{color:var(--tan)}
 const $ = s => document.querySelector(s);
 const all = s => document.querySelectorAll(s);
 const preview = location.hostname.endsWith('github.io');
-const am = {tag:'በፍቅር የተዘጋጀ', kind:'ምግብ ቤት', intro:'ትኩስና ጣፋጭ ምግብ በቀላሉ ይዘዙ።', explore:'ምግቦችን ይመልከቱ', menu:'የምግብ ዝርዝር', yours:'ትዕዛዝዎ', pay:'ይዘዙና ይክፈሉ', private:'ልዩ ትዕዛዝ', party:'ድግስ ወይም ልዩ ዝግጅት አለዎት? ይንገሩን፣ ዋጋ እንልክልዎታለን።', send:'ጥያቄ ይላኩ', owner:'የባለቤት መግቢያ', name:'ስምዎ', phone:'ስልክ ቁጥር', note:'ማስታወሻ (አማራጭ)', details:'ቀን፣ የሰው ብዛት፣ የሚፈልጉት ምግብ'};
+const am = {tag:'በፍቅር የተዘጋጀ', kind:'ምግብ ቤት', intro:'ባህላዊና ዘመናዊ የኢትዮጵያ ምግቦች።', explore:'ምግቦችን ይመልከቱ', menu:'የምግብ ዝርዝር', traditional:'ባህላዊ', modern:'ዘመናዊ', drinks:'መጠጦች', yours:'ትዕዛዝዎ', how:'ካዘዙ በኋላ የክፍያ መረጃ ያያሉ፤ የክፍያ ስክሪንሾት ይላኩ።', pay:'ይዘዙና ይክፈሉ', private:'ልዩ ትዕዛዝ', party:'ድግስ ወይም ልዩ ዝግጅት አለዎት? ይንገሩን፣ ዋጋ እንልክልዎታለን።', send:'ጥያቄ ይላኩ', owner:'የባለቤት መግቢያ', name:'ስምዎ', phone:'ስልክ ቁጥር', note:'ማስታወሻ (አማራጭ)', details:'ቀን፣ የሰው ብዛት፣ የሚፈልጉት ምግብ'};
 const en = {};
 all('[data-t]').forEach(e => en[e.dataset.t] = e.textContent);
 all('[data-p]').forEach(e => en[e.dataset.p] = e.placeholder);
@@ -98,15 +107,25 @@ $('#theme').onclick = () => {
 const cart = {}, prices = {};
 let money = v => v;
 
+function sample() {
+  const groups = {
+    traditional: [['Doro Wat',450],['Kitfo',500],['Tibs',420],['Beyaynetu',250],['Shiro Tegabino',200],['Firfir',180]],
+    modern: [['Beef Burger',350],['Margherita Pizza',400],['Chicken Pasta',320],['Club Sandwich',300],['French Fries',150]],
+    drinks: [['Ethiopian Coffee',50],['Tea',30],['Tej',150],['Fresh Mango Juice',120],['Soft Drink',50],['Water',30]]
+  };
+  let id = 0;
+  return {currency: 'etb', items: Object.entries(groups).flatMap(([category, list]) =>
+    list.map(([name, price]) => ({id: ++id, name, price: price * 100, category})))};
+}
+
 function draw(data) {
   const f = ['jpy','krw','vnd'].includes(data.currency) ? 1 : 100;
   money = v => data.currency.toUpperCase() + ' ' + (v / f).toFixed(f === 1 ? 0 : 2);
-  $('#menu').textContent = data.items.length ? '' : 'Menu coming soon.';
   for (const item of data.items) {
     prices[item.id] = item.price;
     const row = document.createElement('div');
     row.className = 'dish';
-    row.innerHTML = '<div><b></b><small></small></div><div class="step"><button type="button">−</button><span>0</span><button type="button">+</button></div>';
+    row.innerHTML = '<div><b></b><small></small></div><div class="step"><button type="button" aria-label="Remove one">−</button><span>0</span><button type="button" aria-label="Add one">+</button></div>';
     row.querySelector('b').textContent = item.name;
     row.querySelector('small').textContent = money(item.price);
     const [less, more] = row.querySelectorAll('button');
@@ -119,22 +138,18 @@ function draw(data) {
     };
     less.onclick = () => change(-1);
     more.onclick = () => change(1);
-    $('#menu').append(row);
+    $('#list-' + item.category).append(row);
   }
 }
 
 async function load() {
-  if (preview) return draw({currency: 'etb', items: [
-    {id: 1, name: 'Doro Wat', price: 35000},
-    {id: 2, name: 'Beyaynetu', price: 25000},
-    {id: 3, name: 'Tibs', price: 40000}
-  ]});
+  if (preview) return draw(sample());
   try {
     const res = await fetch('/api/menu');
     if (!res.ok) throw new Error();
     draw(await res.json());
   } catch {
-    $('#menu').textContent = 'The menu could not load. Please reload.';
+    $('#list-traditional').textContent = 'The menu could not load. Please reload.';
   }
 }
 
