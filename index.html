@@ -4,153 +4,764 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mitikuwa Restaurant</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f2eb;--card:#fff;--ink:#2b1d15;--tan:#c69c6d;--line:#e4d8c8}
-.dark{--bg:#17100c;--card:#241a14;--ink:#f3eadf;--line:#3d2e23}
+:root{
+  --bg:#faf5ee;
+  --bg-soft:#f2e8da;
+  --card:#ffffff;
+  --ink:#23160f;
+  --muted:#6f5a4b;
+  --gold:#c58f48;
+  --gold-strong:#a9742f;
+  --accent:#9e4226;
+  --olive:#3a5a40;
+  --line:#e7dac8;
+  --nav:rgba(250,245,238,.86);
+  --shadow:0 10px 30px rgba(35,22,15,.07);
+  --shadow-lg:0 20px 45px rgba(35,22,15,.14);
+}
+.dark{
+  --bg:#140e0b;
+  --bg-soft:#1d1510;
+  --card:#211812;
+  --ink:#f6ede3;
+  --muted:#b59e8b;
+  --gold:#d8a45c;
+  --gold-strong:#e6b874;
+  --accent:#d16847;
+  --olive:#6a9973;
+  --line:#36281f;
+  --nav:rgba(20,14,11,.86);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.55);
+}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:130px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif}
-nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg);box-shadow:0 2px 10px #0002}
-.logo{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--tan);border-radius:10px;background:#2b1d15;color:#fff;font:700 1.4rem 'Playfair Display',serif}
-.brand{font:700 1.2rem 'Playfair Display',serif;margin-right:auto}
-.pill,.tabs a{background:#2b1d15;color:#fff;border:1px solid var(--tan);border-radius:30px;padding:7px 14px;font-weight:600;font-size:.8rem;text-decoration:none}
-header{min-height:85vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:linear-gradient(#2b1d1599,#2b1d15dd),url(hero.jpg) center/cover,#4a3222}
-header .logo{width:76px;height:76px;font-size:2.8rem;border-radius:18px}
-.tag{color:var(--tan);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:16px 0 0}
-h1,h2{font-family:'Playfair Display',Georgia,serif}
-h1{font-size:clamp(3.2rem,15vw,5.5rem);line-height:1.1;margin:8px 0}
-.cta,.send{background:var(--tan);color:#201308;border:0;border-radius:8px;padding:15px 30px;font:700 1rem 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none}
-main{max-width:600px;margin:auto;padding:16px}
-h2{font-size:1.9rem;text-align:center;margin:40px 0 16px}
-.tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.dish{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.dish b{display:block;font:700 1.15rem 'Playfair Display',serif}
-.dish small{color:var(--tan);font-weight:700;font-size:1rem}
-.step{display:flex;align-items:center;gap:12px}
-.step button{width:40px;height:40px;border-radius:50%;border:2px solid var(--tan);background:none;color:var(--ink);font-size:1.3rem}
-form{display:grid;gap:12px}
-input,textarea{width:100%;font:inherit;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.msg{margin:0;text-align:center;color:var(--tan);font-weight:600}
-footer{text-align:center;padding:40px}
-footer a{color:var(--tan)}
+html{scroll-behavior:smooth;scroll-padding-top:138px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.6 'Plus Jakarta Sans','Noto Sans Ethiopic',system-ui,sans-serif;
+  transition:background .25s ease,color .25s ease;
+  -webkit-font-smoothing:antialiased;
+}
+button,a{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+}
+
+/* Subtle Ethiopian Tibeb-inspired top weave */
+.tibeb{
+  height:5px;
+  background:repeating-linear-gradient(
+    90deg,
+    #c58f48 0 18px,
+    #9e4226 18px 28px,
+    #2b1d15 28px 34px,
+    #3a5a40 34px 44px,
+    #c58f48 44px 52px
+  );
+}
+
+/* Sticky Frosted Nav */
+nav{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  padding:12px max(16px, calc((100% - 1040px)/2));
+  background:var(--nav);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand-link{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;color:var(--ink);margin-right:auto;
+}
+.logo{
+  display:grid;place-items:center;
+  width:40px;height:40px;
+  border:2px solid var(--gold);border-radius:12px;
+  background:linear-gradient(145deg,#332016,#1b100a);
+  color:#f8ebd9;
+  font:700 1.45rem 'Playfair Display',serif;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+.brand{
+  font:700 1.25rem 'Playfair Display',serif;
+  letter-spacing:.01em;
+}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font:600 .85rem inherit;
+  transition:border-color .2s,transform .15s,background .2s;
+}
+.pill:hover{border-color:var(--gold);transform:translateY(-1px)}
+
+/* Hero Section */
+header{
+  position:relative;overflow:hidden;
+  min-height:84vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:56px 20px 64px;color:#fff;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(197,143,72,.28), transparent 58%),
+    linear-gradient(180deg, rgba(28,17,11,.74) 0%, rgba(20,12,8,.90) 100%),
+    url(hero.jpg) center/cover,
+    linear-gradient(135deg,#3b2316 0%,#1d110a 55%,#4a2717 100%);
+}
+header::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,235,205,.08) 1px, transparent 1px);
+  background-size:24px 24px;opacity:.45;
+}
+.hero-inner{position:relative;z-index:1;max-width:720px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 16px;border-radius:999px;
+  background:rgba(197,143,72,.16);
+  border:1px solid rgba(216,164,92,.45);
+  color:#f2cfa0;font-weight:600;font-size:.82rem;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+header .logo{
+  width:72px;height:72px;font-size:2.5rem;border-radius:20px;
+  margin:0 auto 22px;
+}
+h1,h2,h3{font-family:'Playfair Display','Noto Sans Ethiopic',Georgia,serif;margin:0}
+h1{
+  font-size:clamp(2.9rem,10vw,5.2rem);
+  line-height:1.05;margin:18px 0 16px;
+  letter-spacing:-.01em;
+}
+h1 span{color:#e6bc82;font-style:italic;font-weight:600}
+.hero-sub{
+  font-size:clamp(1rem,2.4vw,1.18rem);
+  color:rgba(255,244,232,.86);
+  max-width:520px;margin:0 auto 30px;
+}
+.hero-actions{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:12px;
+}
+.cta,.btn-ghost,.send{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:12px;padding:15px 28px;
+  font:700 .98rem 'Plus Jakarta Sans','Noto Sans Ethiopic',sans-serif;
+  text-decoration:none;transition:transform .18s,box-shadow .18s,background .2s,border-color .2s;
+}
+.cta,.send{
+  background:linear-gradient(135deg,#d8a45c,#b87d35);
+  color:#1d1109;border:0;
+  box-shadow:0 8px 22px rgba(197,143,72,.32);
+}
+.cta:hover,.send:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 12px 28px rgba(197,143,72,.42);
+}
+.send:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-ghost{
+  background:rgba(255,255,255,.08);color:#fff;
+  border:1px solid rgba(255,255,255,.28);
+  backdrop-filter:blur(8px);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.16);border-color:#e6bc82}
+
+.highlights{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px;
+  margin-top:42px;padding-top:24px;
+  border-top:1px solid rgba(255,255,255,.14);
+  font-size:.88rem;color:rgba(255,240,224,.82);
+}
+.highlights span{display:inline-flex;align-items:center;gap:7px}
+
+/* Main Container */
+main{max-width:1040px;margin:auto;padding:24px 16px 40px}
+
+/* Section Headers */
+.section-head{text-align:center;margin:40px 0 22px}
+.eyebrow{
+  display:block;color:var(--gold-strong);
+  font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:6px;
+}
+.section-head h2{font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.15}
+.section-head p{color:var(--muted);max-width:520px;margin:8px auto 0}
+
+/* Sticky Category Bar */
+.tabs-wrap{
+  position:sticky;top:65px;z-index:15;
+  padding:12px 0;margin:0 -16px 16px;
+  background:linear-gradient(var(--bg) 82%, transparent);
+}
+.tabs{
+  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 16px;
+}
+.tabs a{
+  background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:999px;
+  padding:9px 18px;font-weight:600;font-size:.88rem;
+  text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.04);
+  transition:all .2s ease;
+}
+.tabs a:hover,.tabs a.active{
+  background:var(--ink);color:var(--bg);border-color:var(--ink);
+}
+
+/* Menu Grid & Cards */
+.cat-section{margin-top:34px}
+.cat-title{
+  display:flex;align-items:center;gap:14px;
+  font-size:1.55rem;margin-bottom:18px;
+}
+.cat-title::after{
+  content:"";flex:1;height:1px;background:var(--line);
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+  gap:16px;
+}
+.dish{
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:18px;padding:18px 18px 16px;
+  box-shadow:var(--shadow);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.dish:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.dish.selected{
+  border-color:var(--gold);
+  box-shadow:0 12px 30px rgba(197,143,72,.16);
+}
+.dish-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dish-name{
+  font:700 1.18rem 'Playfair Display','Noto Sans Ethiopic',serif;
+  line-height:1.25;
+}
+.badge{
+  flex-shrink:0;font-size:.7rem;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;padding:4px 9px;border-radius:999px;
+  background:var(--bg-soft);color:var(--accent);
+}
+.badge.vegan{color:var(--olive)}
+.dish-desc{
+  margin:6px 0 0;font-size:.88rem;line-height:1.45;color:var(--muted);
+}
+.dish-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding-top:12px;border-top:1px dashed var(--line);
+}
+.price{
+  font-weight:700;font-size:1.05rem;color:var(--gold-strong);
+}
+.step{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--bg-soft);border-radius:999px;padding:4px;
+}
+.step button{
+  width:34px;height:34px;border-radius:50%;border:0;
+  background:var(--card);color:var(--ink);
+  font-size:1.2rem;font-weight:700;line-height:1;
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+  transition:background .15s,color .15s,transform .12s;
+}
+.step button:hover{background:var(--gold);color:#1b1008}
+.step button:active{transform:scale(.92)}
+.step span{min-width:20px;text-align:center;font-weight:700;font-size:.95rem}
+
+/* Forms Layout */
+.forms-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:24px;
+  margin-top:56px;
+}
+@media(min-width:860px){
+  .forms-grid{grid-template-columns:1.15fr .85fr;align-items:start}
+}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:28px 24px;
+  box-shadow:var(--shadow);
+}
+.panel h2{font-size:1.85rem;margin-bottom:6px}
+.panel-sub{margin:0 0 20px;color:var(--muted);font-size:.94rem}
+
+/* Live Order Summary Box */
+.summary-box{
+  background:var(--bg-soft);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:20px;
+}
+.summary-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-weight:700;font-size:.9rem;margin-bottom:10px;
+}
+.clear-btn{
+  background:none;border:0;color:var(--accent);
+  font:600 .82rem inherit;padding:2px 6px;border-radius:6px;
+}
+.clear-btn:hover{text-decoration:underline}
+.summary-empty{margin:0;font-size:.9rem;color:var(--muted)}
+.summary-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.summary-list li{
+  display:flex;justify-content:space-between;gap:10px;
+  font-size:.92rem;
+}
+.summary-total{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--line);
+  font-weight:700;font-size:1.05rem;
+}
+.summary-total strong{color:var(--gold-strong)}
+
+/* Private Order Showcase Card */
+.panel-private{
+  background:linear-gradient(155deg,#2c1c13 0%,#1a100b 100%);
+  color:#f7eee4;
+  border-color:rgba(216,164,92,.35);
+}
+.panel-private .panel-sub{color:rgba(247,238,228,.75)}
+.panel-private input,.panel-private textarea{
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.16);
+  color:#fff;
+}
+.panel-private input::placeholder,.panel-private textarea::placeholder{
+  color:rgba(255,244,232,.52);
+}
+
+form{display:grid;gap:13px}
+input,textarea{
+  width:100%;font:inherit;padding:14px 16px;
+  border:1.5px solid var(--line);border-radius:12px;
+  background:var(--bg);color:var(--ink);
+  transition:border-color .2s,background .2s;
+}
+input:focus,textarea:focus{border-color:var(--gold)}
+.msg{margin:2px 0 0;text-align:center;color:var(--gold-strong);font-weight:600;font-size:.92rem;min-height:1.4em}
+.panel-private .msg{color:#f0c78a}
+
+/* Floating Bottom Cart Bar */
+.cart-bar{
+  position:fixed;left:50%;bottom:18px;z-index:30;
+  transform:translate(-50%, 130%);
+  width:min(calc(100% - 28px), 560px);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 14px 12px 20px;
+  border-radius:999px;
+  background:#20140d;color:#fff;
+  border:1px solid rgba(216,164,92,.5);
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.cart-bar.show{transform:translate(-50%, 0)}
+.cart-info{display:flex;flex-direction:column;line-height:1.25}
+.cart-count{font-size:.78rem;color:#e6bc82;font-weight:600}
+.cart-sum{font-size:1.05rem;font-weight:700}
+.cart-go{
+  background:linear-gradient(135deg,#d8a45c,#b87d35);
+  color:#1d1109;text-decoration:none;font-weight:700;font-size:.9rem;
+  padding:11px 20px;border-radius:999px;white-space:nowrap;
+}
+
+.status-note{
+  grid-column:1 / -1;text-align:center;padding:28px;
+  border-radius:16px;background:var(--card);border:1px dashed var(--line);
+  color:var(--muted);
+}
+
+footer{
+  text-align:center;padding:44px 20px 104px;
+  color:var(--muted);font-size:.9rem;
+  border-top:1px solid var(--line);margin-top:48px;
+}
+footer a{color:var(--gold-strong);font-weight:600;text-decoration:none}
+footer a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
+<div class="tibeb" aria-hidden="true"></div>
 <nav>
-  <span class="logo">M</span><span class="brand">Mitikuwa</span>
-  <button class="pill" id="theme">🌙</button>
-  <button class="pill" id="lang">አማርኛ</button>
+  <a class="brand-link" href="#top">
+    <span class="logo">M</span>
+    <span class="brand">Mitikuwa</span>
+  </a>
+  <button class="pill" id="theme" type="button" aria-label="Toggle dark mode">🌙</button>
+  <button class="pill" id="lang" type="button">አማርኛ</button>
 </nav>
-<header>
-  <span class="logo">M</span>
-  <p class="tag" data-t="tag">Made with love</p>
-  <h1>Mitikuwa<br><span data-t="kind">Restaurant</span></h1>
-  <p data-t="intro">Traditional and modern Ethiopian dining.</p>
-  <a class="cta" href="#food" data-t="explore">Explore Menu</a>
-</header>
-<main>
-  <h2 id="food" data-t="menu">Our Menu</h2>
-  <div class="tabs">
-    <a href="#traditional" data-t="traditional">Traditional</a>
-    <a href="#modern" data-t="modern">Modern</a>
-    <a href="#drinks" data-t="drinks">Drinks</a>
+
+<header id="top">
+  <div class="hero-inner">
+    <span class="logo">M</span>
+    <div class="hero-badge" data-t="tag">Made with love</div>
+    <h1>Mitikuwa <span data-t="kind">Restaurant</span></h1>
+    <p class="hero-sub" data-t="intro">Traditional and modern Ethiopian dining, crafted fresh for every table.</p>
+    <div class="hero-actions">
+      <a class="cta" href="#food" data-t="explore">Explore Menu</a>
+      <a class="btn-ghost" href="#private-section" data-t="cateringBtn">Private Events</a>
+    </div>
+    <div class="highlights">
+      <span>✦ <span data-t="hl1">Freshly Prepared Daily</span></span>
+      <span>✦ <span data-t="hl2">Traditional &amp; Modern</span></span>
+      <span>✦ <span data-t="hl3">Fast Ordering &amp; Payment</span></span>
+    </div>
   </div>
-  <section><h2 id="traditional" data-t="traditional">Traditional</h2><div id="list-traditional"></div></section>
-  <section><h2 id="modern" data-t="modern">Modern</h2><div id="list-modern"></div></section>
-  <section><h2 id="drinks" data-t="drinks">Drinks</h2><div id="list-drinks"></div></section>
+</header>
 
-  <h2 data-t="yours">Your Order</h2>
-  <p data-t="how">After ordering, you will see where to pay and can upload your payment screenshot.</p>
-  <form id="order">
-    <input name="name" data-p="name" placeholder="Your name" maxlength="80" required>
-    <input name="phone" type="tel" data-p="phone" placeholder="Phone number" maxlength="30" required>
-    <textarea name="note" data-p="note" placeholder="Note (optional)" maxlength="500"></textarea>
-    <button class="send"><span data-t="pay">Order and pay</span> <span id="total"></span></button>
-    <p class="msg" role="alert"></p>
-  </form>
+<main>
+  <div class="section-head" id="food">
+    <span class="eyebrow" data-t="taste">From Our Kitchen</span>
+    <h2 data-t="menu">Our Menu</h2>
+    <p data-t="menuSub">Select your dishes below—your live order total updates as you go.</p>
+  </div>
 
-  <h2 data-t="private">Private Order</h2>
-  <p data-t="party">Planning a party or something special? Tell us and we'll send you a price.</p>
-  <form id="private">
-    <input name="name" data-p="name" placeholder="Your name" maxlength="80" required>
-    <input name="phone" type="tel" data-p="phone" placeholder="Phone number" maxlength="30" required>
-    <textarea name="details" rows="4" data-p="details" placeholder="Date, number of people, food you want" maxlength="2000" required></textarea>
-    <button class="send" data-t="send">Send request</button>
-    <p class="msg" role="alert"></p>
-  </form>
+  <div class="tabs-wrap">
+    <div class="tabs" id="cat-tabs">
+      <a href="#traditional" class="active" data-t="traditional">Traditional</a>
+      <a href="#modern" data-t="modern">Modern</a>
+      <a href="#drinks" data-t="drinks">Drinks</a>
+    </div>
+  </div>
+
+  <section class="cat-section">
+    <h2 class="cat-title" id="traditional" data-t="traditional">Traditional</h2>
+    <div class="grid" id="list-traditional"></div>
+  </section>
+
+  <section class="cat-section">
+    <h2 class="cat-title" id="modern" data-t="modern">Modern</h2>
+    <div class="grid" id="list-modern"></div>
+  </section>
+
+  <section class="cat-section">
+    <h2 class="cat-title" id="drinks" data-t="drinks">Drinks</h2>
+    <div class="grid" id="list-drinks"></div>
+  </section>
+
+  <div class="forms-grid">
+    <section class="panel" id="checkout">
+      <span class="eyebrow" data-t="ready">Ready to Eat</span>
+      <h2 data-t="yours">Your Order</h2>
+      <p class="panel-sub" data-t="how">After ordering, you will see where to pay and can upload your payment screenshot.</p>
+
+      <div class="summary-box">
+        <div class="summary-head">
+          <span data-t="summaryTitle">Selected Dishes</span>
+          <button type="button" class="clear-btn" id="clear-cart" hidden data-t="clear">Clear</button>
+        </div>
+        <p class="summary-empty" id="summary-empty" data-t="emptyCart">No dishes selected yet. Tap + on any menu item above.</p>
+        <ul class="summary-list" id="summary-list"></ul>
+        <div class="summary-total" id="summary-total-row" hidden>
+          <span data-t="totalLabel">Total</span>
+          <strong id="summary-total"></strong>
+        </div>
+      </div>
+
+      <form id="order">
+        <input name="name" data-p="name" placeholder="Your name" maxlength="80" required>
+        <input name="phone" type="tel" data-p="phone" placeholder="Phone number" maxlength="30" required>
+        <textarea name="note" rows="2" data-p="note" placeholder="Delivery note, spice level, or pickup time (optional)" maxlength="500"></textarea>
+        <button class="send" type="submit"><span data-t="pay">Order and pay</span> <span id="total"></span></button>
+        <p class="msg" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="panel panel-private" id="private-section">
+      <span class="eyebrow" data-t="events">Catering &amp; Groups</span>
+      <h2 data-t="private">Private Order</h2>
+      <p class="panel-sub" data-t="party">Planning a party, family gathering, or special event? Tell us and we'll send you a custom price.</p>
+      <form id="private">
+        <input name="name" data-p="name" placeholder="Your name" maxlength="80" required>
+        <input name="phone" type="tel" data-p="phone" placeholder="Phone number" maxlength="30" required>
+        <textarea name="details" rows="5" data-p="details" placeholder="Date, number of people, and food you want" maxlength="2000" required></textarea>
+        <button class="send" type="submit" data-t="send">Send request</button>
+        <p class="msg" role="alert"></p>
+      </form>
+    </section>
+  </div>
 </main>
-<footer><a href="/admin" data-t="owner">Owner log in</a></footer>
+
+<div class="cart-bar" id="cart-bar" aria-live="polite">
+  <div class="cart-info">
+    <span class="cart-count" id="cart-count"></span>
+    <span class="cart-sum" id="cart-sum"></span>
+  </div>
+  <a class="cart-go" href="#checkout" data-t="viewOrder">Review Order →</a>
+</div>
+
+<footer>
+  <p>Mitikuwa Restaurant &middot; <a href="/admin" data-t="owner">Owner log in</a></p>
+</footer>
+
 <script>
 const $ = s => document.querySelector(s);
 const all = s => document.querySelectorAll(s);
-const preview = location.hostname.endsWith('github.io');
-const am = {tag:'በፍቅር የተዘጋጀ', kind:'ምግብ ቤት', intro:'ባህላዊና ዘመናዊ የኢትዮጵያ ምግቦች።', explore:'ምግቦችን ይመልከቱ', menu:'የምግብ ዝርዝር', traditional:'ባህላዊ', modern:'ዘመናዊ', drinks:'መጠጦች', yours:'ትዕዛዝዎ', how:'ካዘዙ በኋላ የክፍያ መረጃ ያያሉ፤ የክፍያ ስክሪንሾት ይላኩ።', pay:'ይዘዙና ይክፈሉ', private:'ልዩ ትዕዛዝ', party:'ድግስ ወይም ልዩ ዝግጅት አለዎት? ይንገሩን፣ ዋጋ እንልክልዎታለን።', send:'ጥያቄ ይላኩ', owner:'የባለቤት መግቢያ', name:'ስምዎ', phone:'ስልክ ቁጥር', note:'ማስታወሻ (አማራጭ)', details:'ቀን፣ የሰው ብዛት፣ የሚፈልጉት ምግብ'};
+const preview = location.hostname.endsWith('github.io') || location.protocol === 'file:';
+
+const am = {
+  tag:'በፍቅር የተዘጋጀ',
+  kind:'ምግብ ቤት',
+  intro:'ባህላዊና ዘመናዊ የኢትዮጵያ ምግቦች በየቀኑ በትኩስነት የሚዘጋጁበት።',
+  explore:'ምግቦችን ይመልከቱ',
+  cateringBtn:'ልዩ ትዕዛዝ',
+  hl1:'በየቀኑ ትኩስ',
+  hl2:'ባህላዊና ዘመናዊ',
+  hl3:'ቀላል ትዕዛዝና ክፍያ',
+  taste:'ከኩሽናችን',
+  menu:'የምግብ ዝርዝር',
+  menuSub:'የሚፈልጉትን ምግብ ይምረጡ፤ ጠቅላላ ዋጋው ወዲያውኑ ይታያል።',
+  traditional:'ባህላዊ',
+  modern:'ዘመናዊ',
+  drinks:'መጠጦች',
+  ready:'ለማዘዝ ዝግጁ',
+  yours:'ትዕዛዝዎ',
+  how:'ካዘዙ በኋላ የክፍያ መረጃ ያያሉ፤ የክፍያ ስክሪንሾት በቀላሉ ይላኩ።',
+  summaryTitle:'የተመረጡ ምግቦች',
+  clear:'አጽዳ',
+  emptyCart:'እስካሁን ምንም ምግብ አልመረጡም። ከላይ ካለው ዝርዝር + ይጫኑ።',
+  totalLabel:'ጠቅላላ ዋጋ',
+  pay:'ይዘዙና ይክፈሉ',
+  events:'ድግስ እና ዝግጅት',
+  private:'ልዩ ትዕዛዝ',
+  party:'ድግስ፣ የቤተሰብ ግብዣ ወይም ልዩ ዝግጅት አለዎት? ይንገሩን፤ ዋጋ እንልክልዎታለን።',
+  send:'ጥያቄ ይላኩ',
+  viewOrder:'ትዕዛዝ ይመልከቱ →',
+  owner:'የባለቤት መግቢያ',
+  name:'ስምዎ',
+  phone:'ስልክ ቁጥር',
+  note:'ማስታወሻ ወይም የሚወስዱበት ሰዓት (አማራጭ)',
+  details:'ቀን፣ የሰው ብዛት፣ የሚፈልጉት ምግብ'
+};
+
 const en = {};
 all('[data-t]').forEach(e => en[e.dataset.t] = e.textContent);
 all('[data-p]').forEach(e => en[e.dataset.p] = e.placeholder);
-let amharic = false;
+
+let amharic = localStorage.getItem('mitikuwa_lang') === 'am';
 const say = (a, b) => amharic ? b : a;
+
+function applyLang() {
+  const words = amharic ? am : en;
+  document.documentElement.lang = amharic ? 'am' : 'en';
+  all('[data-t]').forEach(e => { if (words[e.dataset.t]) e.textContent = words[e.dataset.t]; });
+  all('[data-p]').forEach(e => { if (words[e.dataset.p]) e.placeholder = words[e.dataset.p]; });
+  $('#lang').textContent = say('አማርኛ', 'English');
+  updateCartUI();
+}
+
+function applyTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  $('#theme').textContent = dark ? '☀️' : '🌙';
+}
 
 $('#lang').onclick = () => {
   amharic = !amharic;
-  const words = amharic ? am : en;
-  all('[data-t]').forEach(e => e.textContent = words[e.dataset.t]);
-  all('[data-p]').forEach(e => e.placeholder = words[e.dataset.p]);
-  $('#lang').textContent = say('አማርኛ', 'English');
-};
-$('#theme').onclick = () => {
-  const dark = document.body.classList.toggle('dark');
-  $('#theme').textContent = dark ? '☀️' : '🌙';
+  localStorage.setItem('mitikuwa_lang', amharic ? 'am' : 'en');
+  applyLang();
 };
 
-const cart = {}, prices = {};
+$('#theme').onclick = () => {
+  const dark = !document.body.classList.contains('dark');
+  localStorage.setItem('mitikuwa_theme', dark ? 'dark' : 'light');
+  applyTheme(dark);
+};
+
+applyTheme(localStorage.getItem('mitikuwa_theme') === 'dark');
+
+const cart = {}, catalog = {}, qtyNodes = {}, cardNodes = {};
 let money = v => v;
 
 function sample() {
   const groups = {
-    traditional: [['Doro Wat',450],['Kitfo',500],['Tibs',420],['Beyaynetu',250],['Shiro Tegabino',200],['Firfir',180]],
-    modern: [['Beef Burger',350],['Margherita Pizza',400],['Chicken Pasta',320],['Club Sandwich',300],['French Fries',150]],
-    drinks: [['Ethiopian Coffee',50],['Tea',30],['Tej',150],['Fresh Mango Juice',120],['Soft Drink',50],['Water',30]]
+    traditional: [
+      ['Doro Wat', 450, 'Slow-simmered spiced chicken stew with boiled egg, served with fresh injera.', 'Popular'],
+      ['Kitfo', 500, 'Lean minced beef seasoned with mitmita and warm spiced niter kibbeh.', 'Chef Pick'],
+      ['Tibs', 420, 'Sizzling sautéed beef strips with rosemary, onions, and green chili.', 'Popular'],
+      ['Beyaynetu', 250, 'Colorful platter of vegan lentil, chickpea, and vegetable wats on injera.', 'Vegan'],
+      ['Shiro Tegabino', 200, 'Velvety roasted chickpea stew served bubbling hot in a clay pot.', 'Vegan'],
+      ['Firfir', 180, 'Shredded injera tossed in rich berbere sauce and spiced butter.', '']
+    ],
+    modern: [
+      ['Beef Burger', 350, 'Juicy grilled beef patty, melted cheese, crisp greens, and house sauce.', 'Popular'],
+      ['Margherita Pizza', 400, 'Crisp thin crust topped with rich tomato sauce, mozzarella, and fresh basil.', ''],
+      ['Chicken Pasta', 320, 'Creamy herb-roasted chicken pasta finished with cracked black pepper.', ''],
+      ['Club Sandwich', 300, 'Triple-decker toasted sandwich layered with chicken, egg, and fresh veggies.', ''],
+      ['French Fries', 150, 'Golden crispy hand-cut potatoes lightly salted to order.', '']
+    ],
+    drinks: [
+      ['Ethiopian Coffee', 50, 'Freshly roasted single-origin bunna brewed aromatic and bold.', 'House Roast'],
+      ['Spiced Tea', 30, 'Fragrant black tea infused with cinnamon, cloves, and cardamom.', ''],
+      ['Tej', 150, 'Traditional golden honey wine with a smooth, floral finish.', 'Classic'],
+      ['Fresh Mango Juice', 120, 'Thick, chilled juice pressed from ripe seasonal mangoes.', 'Fresh'],
+      ['Soft Drink', 50, 'Chilled bottled soda of your choice.', ''],
+      ['Bottled Water', 30, 'Still mineral water served cold.', '']
+    ]
   };
   let id = 0;
-  return {currency: 'etb', items: Object.entries(groups).flatMap(([category, list]) =>
-    list.map(([name, price]) => ({id: ++id, name, price: price * 100, category})))};
+  return {
+    currency: 'etb',
+    items: Object.entries(groups).flatMap(([category, list]) =>
+      list.map(([name, price, description, tag]) => ({
+        id: ++id, name, price: price * 100, category, description, tag
+      }))
+    )
+  };
 }
 
+function updateCartUI() {
+  const entries = Object.entries(cart);
+  const totalQty = entries.reduce((t, [, q]) => t + q, 0);
+  const sum = entries.reduce((t, [id, q]) => t + (catalog[id]?.price || 0) * q, 0);
+
+  $('#total').textContent = sum ? '• ' + money(sum) : '';
+  $('#summary-empty').hidden = entries.length > 0;
+  $('#clear-cart').hidden = entries.length === 0;
+  $('#summary-total-row').hidden = entries.length === 0;
+  $('#summary-total').textContent = money(sum);
+
+  const list = $('#summary-list');
+  list.textContent = '';
+  for (const [id, q] of entries) {
+    const item = catalog[id];
+    if (!item) continue;
+    const li = document.createElement('li');
+    const left = document.createElement('span');
+    left.textContent = `${q}× ${item.name}`;
+    const right = document.createElement('strong');
+    right.textContent = money(item.price * q);
+    li.append(left, right);
+    list.append(li);
+  }
+
+  const bar = $('#cart-bar');
+  bar.classList.toggle('show', totalQty > 0);
+  $('#cart-count').textContent = say(
+    `${totalQty} ${totalQty === 1 ? 'item' : 'items'} selected`,
+    `${totalQty} ምግብ ተመርጧል`
+  );
+  $('#cart-sum').textContent = money(sum);
+}
+
+$('#clear-cart').onclick = () => {
+  for (const id of Object.keys(cart)) {
+    delete cart[id];
+    if (qtyNodes[id]) qtyNodes[id].textContent = '0';
+    if (cardNodes[id]) cardNodes[id].classList.remove('selected');
+  }
+  updateCartUI();
+};
+
 function draw(data) {
-  const f = ['jpy','krw','vnd'].includes(data.currency) ? 1 : 100;
-  money = v => data.currency.toUpperCase() + ' ' + (v / f).toFixed(f === 1 ? 0 : 2);
+  const f = ['jpy','krw','vnd'].includes(String(data.currency).toLowerCase()) ? 1 : 100;
+  money = v => String(data.currency).toUpperCase() + ' ' + (v / f).toFixed(f === 1 ? 0 : 2);
+
   for (const item of data.items) {
-    prices[item.id] = item.price;
-    const row = document.createElement('div');
-    row.className = 'dish';
-    row.innerHTML = '<div><b></b><small></small></div><div class="step"><button type="button" aria-label="Remove one">−</button><span>0</span><button type="button" aria-label="Add one">+</button></div>';
-    row.querySelector('b').textContent = item.name;
-    row.querySelector('small').textContent = money(item.price);
-    const [less, more] = row.querySelectorAll('button');
-    const change = n => {
-      const q = Math.max(0, Math.min(50, (cart[item.id] || 0) + n));
+    catalog[item.id] = item;
+    const cat = String(item.category || '').toLowerCase();
+    const container = $('#list-' + cat) || $('#list-traditional');
+
+    const card = document.createElement('article');
+    card.className = 'dish';
+
+    const body = document.createElement('div');
+    const top = document.createElement('div');
+    top.className = 'dish-top';
+
+    const title = document.createElement('div');
+    title.className = 'dish-name';
+    title.textContent = item.name;
+    top.append(title);
+
+    if (item.tag) {
+      const badge = document.createElement('span');
+      badge.className = 'badge' + (item.tag.toLowerCase().includes('vegan') ? ' vegan' : '');
+      badge.textContent = item.tag;
+      top.append(badge);
+    }
+    body.append(top);
+
+    if (item.description) {
+      const desc = document.createElement('p');
+      desc.className = 'dish-desc';
+      desc.textContent = item.description;
+      body.append(desc);
+    }
+
+    const foot = document.createElement('div');
+    foot.className = 'dish-foot';
+
+    const price = document.createElement('span');
+    price.className = 'price';
+    price.textContent = money(item.price);
+
+    const step = document.createElement('div');
+    step.className = 'step';
+    const less = document.createElement('button');
+    less.type = 'button';
+    less.setAttribute('aria-label', 'Remove one ' + item.name);
+    less.textContent = '−';
+
+    const qty = document.createElement('span');
+    qty.textContent = '0';
+
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.setAttribute('aria-label', 'Add one ' + item.name);
+    more.textContent = '+';
+
+    step.append(less, qty, more);
+    foot.append(price, step);
+    card.append(body, foot);
+
+    qtyNodes[item.id] = qty;
+    cardNodes[item.id] = card;
+
+    const change = delta => {
+      const q = Math.max(0, Math.min(50, (cart[item.id] || 0) + delta));
       if (q) cart[item.id] = q; else delete cart[item.id];
-      row.querySelector('.step span').textContent = q;
-      const sum = Object.entries(cart).reduce((t, [id, c]) => t + prices[id] * c, 0);
-      $('#total').textContent = sum ? money(sum) : '';
+      qty.textContent = q;
+      card.classList.toggle('selected', q > 0);
+      updateCartUI();
     };
     less.onclick = () => change(-1);
     more.onclick = () => change(1);
-    $('#list-' + item.category).append(row);
+
+    container.append(card);
   }
 }
 
 async function load() {
-  if (preview) return draw(sample());
+  if (preview) {
+    draw(sample());
+    applyLang();
+    return;
+  }
   try {
     const res = await fetch('/api/menu');
     if (!res.ok) throw new Error();
     draw(await res.json());
   } catch {
-    $('#list-traditional').textContent = 'The menu could not load. Please reload.';
+    const note = document.createElement('p');
+    note.className = 'status-note';
+    note.textContent = say(
+      'The menu could not load right now. Please reload the page.',
+      'የምግብ ዝርዝሩ ሊከፈት አልቻለም። እባክዎ ገጹን እንደገና ይክፈቱ።'
+    );
+    $('#list-traditional').append(note);
   }
+  applyLang();
 }
 
 function send(form, url, extra, key) {
@@ -158,23 +769,69 @@ function send(form, url, extra, key) {
     e.preventDefault();
     const msg = form.querySelector('.msg');
     const button = form.querySelector('.send');
+    msg.textContent = '';
     const body = {...Object.fromEntries(new FormData(form)), ...extra()};
-    if (preview) return msg.textContent = say('This is a preview. Ordering is not on yet.', 'ይህ ማሳያ ነው። ትዕዛዝ ገና አልተከፈተም።');
-    if (body.items && !body.items.length) return msg.textContent = say('Add at least one dish.', 'ቢያንስ አንድ ምግብ ይምረጡ።');
+
+    if (preview) {
+      msg.textContent = say(
+        'This is a preview. Live ordering is not turned on yet.',
+        'ይህ ማሳያ ነው። ትዕዛዝ ገና አልተከፈተም።'
+      );
+      return;
+    }
+    if (body.items && !body.items.length) {
+      msg.textContent = say('Please add at least one dish first.', 'እባክዎ ቢያንስ አንድ ምግብ ይምረጡ።');
+      return;
+    }
+
     button.disabled = true;
     try {
-      const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      location.href = new URL(data[key]).pathname;
+      const next = new URL(data[key], location.origin);
+      location.href = next.pathname + next.search;
     } catch (err) {
-      msg.textContent = err.message || 'Something went wrong. Try again.';
+      msg.textContent = err.message || say(
+        'Something went wrong. Please try again.',
+        'ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።'
+      );
       button.disabled = false;
     }
   };
 }
 
-send($('#order'), '/api/orders', () => ({items: Object.entries(cart).map(([id, qty]) => ({id: Number(id), qty}))}), 'pay_url');
+// Highlight active category tab while scrolling
+const tabLinks = all('#cat-tabs a');
+tabLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    tabLinks.forEach(a => a.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        tabLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      }
+    });
+  }, {rootMargin: '-30% 0px -60% 0px'});
+  ['traditional', 'modern', 'drinks'].forEach(id => {
+    const el = $('#' + id);
+    if (el) observer.observe(el);
+  });
+}
+
+send($('#order'), '/api/orders', () => ({
+  items: Object.entries(cart).map(([id, qty]) => ({id: Number(id), qty}))
+}), 'pay_url');
 send($('#private'), '/api/private-orders', () => ({}), 'status_url');
 load();
 </script>
