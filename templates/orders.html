@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block body %}
+{{ 'Private orders' if kind == 'private' else 'Orders' }}
+{% for o in orders %}
+#{{ o.id }} {{ o.name }}
+{{ o.phone }}
+{{ o.created }} UTC
+
+{% for i in items[o.id] %}
+{{ i.qty }} × {{ i.name }}
+{% endfor %} {% if o.details %}
+{{ o.details }}
+
+{% endif %}
+{{ o.total|money }}, {{ 'Paid' if o.paid else 'Not paid' }}
+
+{% if o.paid and o.status == 'cancelled' %}
+Cancelled but paid. Refund it in Stripe.
+
+{% endif %}
+Status 
+{{ s }}
+ Save status
+{% if kind == 'private' and not o.paid %}
+Price 
+Save price
+{% if o.total %}
+Send this link to the customer:
+{{ pay_link(o.token) }}
+
+{% endif %} {% endif %}
+{% else %}
+No orders yet. New ones appear here when you reload.
+
+{% endfor %} {% endblock %}
