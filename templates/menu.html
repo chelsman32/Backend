@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+Menu
+Dish 
+Price 
+ Add dish
+{% for i in items %}
+{{ i.name }}, {{ i.price|money }}
+{{ 'Mark sold out' if i.available else 'Make available' }}
+{% else %}
+Add your first dish above.
+
+{% endfor %} {% endblock %}
