@@ -1,0 +1,8 @@
+Mitikuwa {% if session.owner and request.path.startswith('/admin') %}
+Orders Private orders Menu
+Log out
+{% endif %}
+{% for m in get_flashed_messages() %}
+{{ m }}
+
+{% endfor %} {% block body %}{% endblock %}
