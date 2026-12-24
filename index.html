@@ -1,1 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mitikuwa</title>
+<link rel="stylesheet" href="style.css">
+<style>
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px}
+label{display:block;margin:10px 0}
+.dish{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dish input{width:72px}
+</style>
+</head>
+<body>
+<header><strong>Mitikuwa</strong></header>
+<main>
+<h1>Order food</h1>
+<form id="order">
+  <div id="menu">Loading menu...</div>
+  <p><b id="total"></b></p>
+  <label>Your name <input name="name" maxlength="80" required></label>
+  <label>Phone <input name="phone" type="tel" maxlength="30" required></label>
+  <label>Note <textarea name="note" maxlength="500"></textarea></label>
+  <button>Order and pay</button>
+  <p class="flash" role="alert"></p>
+</form>
 
+<h1>Private order</h1>
+<p>Planning a party or something special? Tell us and we will send a price.</p>
+<form id="private">
+  <label>Your name <input name="name" maxlength="80" required></label>
+  <label>Phone <input name="phone" type="tel" maxlength="30" required></label>
+  <label>What do you need? <textarea name="details" maxlength="2000" required></textarea></label>
+  <button>Send request</button>
+  <p class="flash" role="alert"></p>
+</form>
+
+<p><a href="/admin">Owner log in</a></p>
+</main>
+<script>
+const menu = document.getElementById('menu');
+const order = document.getElementById('order');
+let money = v => v;
+
+async function loadMenu() {
+  try {
+    const res = await fetch('/api/menu');
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const factor = ['jpy','krw','vnd'].includes(data.currency) ? 1 : 100;
+    money = v => data.currency.toUpperCase() + ' ' + (v / factor).toFixed(factor === 1 ? 0 : 2);
+    menu.textContent = data.items.length ? '' : 'No dishes yet.';
+    for (const item of data.items) {
+      const row = document.createElement('label');
+      row.className = 'dish';
+      const text = document.createElement('span');
+      text.textContent = item.name + ', ' + money(item.price);
+      const qty = document.createElement('input');
+      Object.assign(qty, {type: 'number', min: 0, max: 50, value: 0});
+      qty.dataset.id = item.id;
+      qty.dataset.price = item.price;
+      row.append(text, qty);
+      menu.append(row);
+    }
+  } catch {
+    menu.textContent = 'Could not load the menu. Reload the page.';
+  }
+}
+
+const quantities = () => [...menu.querySelectorAll('input')];
+
+order.addEventListener('input', () => {
+  const sum = quantities().reduce((t, q) => t + q.dataset.price * q.value, 0);
+  document.getElementById('total').textContent = sum ? 'Total: ' + money(sum) : '';
+});
+
+function send(form, url, extra, linkKey) {
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const note = form.querySelector('.flash');
+    const button = form.querySelector('button');
+    const body = {...Object.fromEntries(new FormData(form)), ...extra()};
+    if (body.items && !body.items.length) {
+      note.textContent = 'Choose at least one dish.';
+      return;
+    }
+    button.disabled = true;
+    note.textContent = 'Sending...';
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      location.href = new URL(data[linkKey]).pathname;
+    } catch (err) {
+      note.textContent = err.message || 'Something went wrong. Try again.';
+      button.disabled = false;
+    }
+  });
+}
+
+send(order, '/api/orders', () => ({
+  items: quantities().filter(q => q.value > 0).map(q => ({id: Number(q.dataset.id), qty: Number(q.value)}))
+}), 'pay_url');
+send(document.getElementById('private'), '/api/private-orders', () => ({}), 'status_url');
+
+loadMenu();
+</script>
+</body>
+</html>
