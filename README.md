@@ -1,1 +1,3 @@
-# Backend
+.env
+*.db
+__pycache__/
