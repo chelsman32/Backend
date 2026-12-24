@@ -4,111 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mitikuwa</title>
-<link rel="stylesheet" href="style.css">
 <style>
-input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px}
-label{display:block;margin:10px 0}
-.dish{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.dish input{width:72px}
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14221d;--soft:#5b6d66;--green:#0f3d33;--gold:#f2b84b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:radial-gradient(circle at 85% 15%,#2b7562,var(--green) 65%);color:#fff;padding:56px 24px 64px;text-align:center;border-radius:0 0 36px 36px}
+h1{font:700 clamp(3rem,15vw,5rem)/1 Georgia,serif;margin:0 0 12px}
+header p{margin:0 0 24px;font-size:1.1rem}
+.cta{display:inline-block;background:var(--gold);color:#231a05;padding:14px 28px;border-radius:40px;font-weight:700;text-decoration:none}
+main{max-width:560px;margin:auto;padding:16px}
+h2{font:700 1.8rem Georgia,serif;margin:32px 0 12px}
+.dish{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);padding:16px;margin-bottom:10px;border-radius:18px}
+.dish b{display:block;font-size:1.1rem}
+.dish small{color:var(--soft);font-size:.95rem}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:40px;height:40px;border-radius:50%;border:2px solid var(--green);background:none;color:var(--green);font-size:1.3rem}
+.step span{min-width:20px;text-align:center;font-weight:700}
+form{display:grid;gap:12px}
+input,textarea{width:100%;font:inherit;padding:14px;border:1px solid #c9d5cf;border-radius:14px;background:var(--card);color:var(--ink)}
+.send{font:700 1.05rem system-ui,sans-serif;padding:16px;border:0;border-radius:40px;background:var(--green);color:#fff}
+.send:disabled{opacity:.5}
+.msg{margin:0;color:#9a3412;text-align:center}
+footer{text-align:center;padding:32px}
+footer a{color:var(--soft)}
 </style>
 </head>
 <body>
-<header><strong>Mitikuwa</strong></header>
+<header>
+  <h1>Mitikuwa</h1>
+  <p>Good food, ordered in a few taps.</p>
+  <a class="cta" href="#food">See the menu</a>
+</header>
 <main>
-<h1>Order food</h1>
-<form id="order">
+  <h2 id="food">Menu</h2>
   <div id="menu">Loading menu...</div>
-  <p><b id="total"></b></p>
-  <label>Your name <input name="name" maxlength="80" required></label>
-  <label>Phone <input name="phone" type="tel" maxlength="30" required></label>
-  <label>Note <textarea name="note" maxlength="500"></textarea></label>
-  <button>Order and pay</button>
-  <p class="flash" role="alert"></p>
-</form>
 
-<h1>Private order</h1>
-<p>Planning a party or something special? Tell us and we will send a price.</p>
-<form id="private">
-  <label>Your name <input name="name" maxlength="80" required></label>
-  <label>Phone <input name="phone" type="tel" maxlength="30" required></label>
-  <label>What do you need? <textarea name="details" maxlength="2000" required></textarea></label>
-  <button>Send request</button>
-  <p class="flash" role="alert"></p>
-</form>
+  <h2>Your order</h2>
+  <form id="order">
+    <input name="name" placeholder="Your name" aria-label="Your name" maxlength="80" required>
+    <input name="phone" type="tel" placeholder="Phone number" aria-label="Phone number" maxlength="30" required>
+    <textarea name="note" placeholder="Note for the kitchen (optional)" aria-label="Note" maxlength="500"></textarea>
+    <button class="send" id="pay">Order and pay</button>
+    <p class="msg" role="alert"></p>
+  </form>
 
-<p><a href="/admin">Owner log in</a></p>
+  <h2>Private order</h2>
+  <p>Planning a party or something special? Tell us and we'll send you a price.</p>
+  <form id="private">
+    <input name="name" placeholder="Your name" aria-label="Your name" maxlength="80" required>
+    <input name="phone" type="tel" placeholder="Phone number" aria-label="Phone number" maxlength="30" required>
+    <textarea name="details" rows="4" placeholder="Date, number of people, food you want" aria-label="Details" maxlength="2000" required></textarea>
+    <button class="send">Send request</button>
+    <p class="msg" role="alert"></p>
+  </form>
 </main>
+<footer><a href="/admin">Owner log in</a></footer>
 <script>
-const menu = document.getElementById('menu');
-const order = document.getElementById('order');
-let money = v => v;
+const $ = s => document.querySelector(s);
+const preview = location.hostname.endsWith('github.io');
+const cart = {};
+let prices = {}, money = v => v;
 
-async function loadMenu() {
-  try {
-    const res = await fetch('/api/menu');
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    const factor = ['jpy','krw','vnd'].includes(data.currency) ? 1 : 100;
-    money = v => data.currency.toUpperCase() + ' ' + (v / factor).toFixed(factor === 1 ? 0 : 2);
-    menu.textContent = data.items.length ? '' : 'No dishes yet.';
-    for (const item of data.items) {
-      const row = document.createElement('label');
-      row.className = 'dish';
-      const text = document.createElement('span');
-      text.textContent = item.name + ', ' + money(item.price);
-      const qty = document.createElement('input');
-      Object.assign(qty, {type: 'number', min: 0, max: 50, value: 0});
-      qty.dataset.id = item.id;
-      qty.dataset.price = item.price;
-      row.append(text, qty);
-      menu.append(row);
-    }
-  } catch {
-    menu.textContent = 'Could not load the menu. Reload the page.';
+function update() {
+  const sum = Object.entries(cart).reduce((t, [id, q]) => t + prices[id] * q, 0);
+  $('#pay').textContent = sum ? 'Order and pay ' + money(sum) : 'Order and pay';
+}
+
+function draw(data) {
+  const f = ['jpy','krw','vnd'].includes(data.currency) ? 1 : 100;
+  money = v => data.currency.toUpperCase() + ' ' + (v / f).toFixed(f === 1 ? 0 : 2);
+  $('#menu').textContent = data.items.length ? '' : 'The menu is coming soon.';
+  for (const item of data.items) {
+    prices[item.id] = item.price;
+    const row = document.createElement('div');
+    row.className = 'dish';
+    row.innerHTML = '<div><b></b><small></small></div><div class="step"><button type="button" aria-label="Remove one">−</button><span>0</span><button type="button" aria-label="Add one">+</button></div>';
+    row.querySelector('b').textContent = item.name;
+    row.querySelector('small').textContent = money(item.price);
+    const [less, more] = row.querySelectorAll('button');
+    const count = row.querySelector('span');
+    const change = n => {
+      const q = Math.max(0, Math.min(50, (cart[item.id] || 0) + n));
+      q ? cart[item.id] = q : delete cart[item.id];
+      count.textContent = q;
+      update();
+    };
+    less.onclick = () => change(-1);
+    more.onclick = () => change(1);
+    $('#menu').append(row);
   }
 }
 
-const quantities = () => [...menu.querySelectorAll('input')];
-
-order.addEventListener('input', () => {
-  const sum = quantities().reduce((t, q) => t + q.dataset.price * q.value, 0);
-  document.getElementById('total').textContent = sum ? 'Total: ' + money(sum) : '';
-});
-
-function send(form, url, extra, linkKey) {
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const note = form.querySelector('.flash');
-    const button = form.querySelector('button');
-    const body = {...Object.fromEntries(new FormData(form)), ...extra()};
-    if (body.items && !body.items.length) {
-      note.textContent = 'Choose at least one dish.';
-      return;
-    }
-    button.disabled = true;
-    note.textContent = 'Sending...';
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      location.href = new URL(data[linkKey]).pathname;
-    } catch (err) {
-      note.textContent = err.message || 'Something went wrong. Try again.';
-      button.disabled = false;
-    }
-  });
+async function load() {
+  if (preview) {
+    draw({currency: 'usd', items: [
+      {id: 1, name: 'Sample dish one', price: 900},
+      {id: 2, name: 'Sample dish two', price: 1200}
+    ]});
+    return;
+  }
+  try {
+    const res = await fetch('/api/menu');
+    if (!res.ok) throw new Error();
+    draw(await res.json());
+  } catch {
+    $('#menu').textContent = 'The menu could not load. Please reload.';
+  }
 }
 
-send(order, '/api/orders', () => ({
-  items: quantities().filter(q => q.value > 0).map(q => ({id: Number(q.dataset.id), qty: Number(q.value)}))
-}), 'pay_url');
-send(document.getElementById('private'), '/api/private-orders', () => ({}), 'status_url');
+function send(form, url, extra, key) {
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const msg = form.querySelector('.msg');
+    const button = form.querySelector('.send');
+    const body = {...Object.fromEntries(new FormData(form)), ...extra()};
+    if (preview) return msg.textContent = 'This is a preview. Ordering works when the backend is running.';
+    if (body.items && !body.items.length) return msg.textContent = 'Add at least one dish.';
+    button.disabled = true;
+    try {
+      const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      location.href = new URL(data[key]).pathname;
+    } catch (err) {
+      msg.textContent = err.message || 'Something went wrong. Try again.';
+      button.disabled = false;
+    }
+  };
+}
 
-loadMenu();
+send($('#order'), '/api/orders', () => ({items: Object.entries(cart).map(([id, qty]) => ({id: Number(id), qty}))}), 'pay_url');
+send($('#private'), '/api/private-orders', () => ({}), 'status_url');
+load();
 </script>
 </body>
 </html>
