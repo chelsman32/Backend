@@ -240,9 +240,13 @@ main{max-width:1080px;margin:auto;padding:8px 16px 40px}
   border-radius:18px;
   overflow:hidden;
   box-shadow:var(--shadow);
-  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .14s ease,border-color .2s ease,box-shadow .2s ease;
 }
 .dish:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.dish:active{transform:scale(.97)}
 .dish:hover .dish-img img{transform:scale(1.05)}
 .dish.selected{
   border-color:var(--gold);
@@ -269,6 +273,19 @@ main{max-width:1080px;margin:auto;padding:8px 16px 40px}
   backdrop-filter:blur(6px);
 }
 .badge.vegan{background:rgba(46,79,52,.9);color:#eaf5ec}
+
+/* Floating count pill on photo when selected */
+.tap-count{
+  position:absolute;top:10px;right:10px;
+  min-width:30px;height:30px;padding:0 9px;
+  border-radius:999px;
+  display:none;place-items:center;
+  background:linear-gradient(135deg,#d8a45c,#b87d35);
+  color:#1d1109;
+  font:700 .88rem 'Plus Jakarta Sans',sans-serif;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);
+}
+.dish.selected .tap-count{display:grid}
 
 .dish-body{
   flex:1;display:flex;flex-direction:column;justify-content:space-between;
@@ -422,7 +439,7 @@ footer a:hover{text-decoration:underline}
     <div>
       <div class="hero-badge" data-t="tag">Made with love</div>
       <h1>Mitikuwa <span data-t="kind">Restaurant</span></h1>
-      <p class="hero-sub" data-t="intro">Fresh traditional and modern Ethiopian dishes. Type your quantity right on any dish and order in seconds.</p>
+      <p class="hero-sub" data-t="intro">Fresh traditional and modern Ethiopian dishes. Tap any food to add it to your order, or type the exact number.</p>
       <div class="hero-actions">
         <a class="cta" href="#food" data-t="explore">Browse Menu</a>
         <a class="btn-ghost" href="#private-section" data-t="cateringBtn">Private Events</a>
@@ -441,7 +458,7 @@ footer a:hover{text-decoration:underline}
       <span class="eyebrow" data-t="taste">From Our Kitchen</span>
       <h2 data-t="menu">Our Menu</h2>
     </div>
-    <p data-t="menuSub">Enter the number of plates you want in each box.</p>
+    <p data-t="menuSub">Tap any food card to count up, or enter a number directly.</p>
   </div>
 
   <div class="tabs-wrap">
@@ -478,7 +495,7 @@ footer a:hover{text-decoration:underline}
           <span data-t="summaryTitle">Selected Dishes</span>
           <button type="button" class="clear-btn" id="clear-cart" hidden data-t="clear">Clear</button>
         </div>
-        <p class="summary-empty" id="summary-empty" data-t="emptyCart">No dishes selected yet. Enter a quantity on any dish above.</p>
+        <p class="summary-empty" id="summary-empty" data-t="emptyCart">No dishes selected yet. Tap any dish above to add it.</p>
         <ul class="summary-list" id="summary-list"></ul>
         <div class="summary-total" id="summary-total-row" hidden>
           <span data-t="totalLabel">Total</span>
@@ -530,13 +547,13 @@ const preview = location.hostname.endsWith('github.io') || location.protocol ===
 const am = {
   tag:'በፍቅር የተዘጋጀ',
   kind:'ምግብ ቤት',
-  intro:'ባህላዊና ዘመናዊ የኢትዮጵያ ምግቦች። የሚፈልጉትን ብዛት በሳጥኑ ውስጥ በማስገባት በፍጥነት ይዘዙ።',
+  intro:'ባህላዊና ዘመናዊ የኢትዮጵያ ምግቦች። ምግቡን በመጫን ብዛቱን ይጨምሩ ወይም በሳጥኑ ውስጥ ቁጥሩን ያስገቡ።',
   explore:'ምግቦችን ይመልከቱ',
   cateringBtn:'ልዩ ትዕዛዝ',
   heroCap:'በየቀኑ ትኩስ',
   taste:'ከኩሽናችን',
   menu:'የምግብ ዝርዝር',
-  menuSub:'የሚፈልጉትን ብዛት በእያንዳንዱ ምግብ ሳጥን ውስጥ ያስገቡ።',
+  menuSub:'ምግቡን በተጫኑ ቁጥር ብዛቱ ይጨምራል፣ ወይም ቁጥሩን በቀጥታ ያስገቡ።',
   traditional:'ባህላዊ',
   modern:'ዘመናዊ',
   drinks:'መጠጦች',
@@ -546,7 +563,7 @@ const am = {
   how:'ካዘዙ በኋላ የክፍያ መረጃ ያያሉ፤ የክፍያ ስክሪንሾት በቀላሉ ይላኩ።',
   summaryTitle:'የተመረጡ ምግቦች',
   clear:'አጽዳ',
-  emptyCart:'እስካሁን ምንም ምግብ አልመረጡም። ከላይ ባሉት ሳጥኖች ቁጥር ያስገቡ።',
+  emptyCart:'እስካሁን ምንም ምግብ አልመረጡም። ከላይ ያለውን ምግብ ይጫኑ።',
   totalLabel:'ጠቅላላ ዋጋ',
   pay:'ይዘዙና ይክፈሉ',
   events:'ድግስ እና ዝግጅት',
@@ -595,7 +612,7 @@ $('#theme').onclick = () => {
 };
 applyTheme(localStorage.getItem('mitikuwa_theme') === 'dark');
 
-const cart = {}, catalog = {}, inputNodes = {}, cardNodes = {};
+const cart = {}, catalog = {}, inputNodes = {}, cardNodes = {}, badgeCountNodes = {};
 let money = v => v;
 
 function sample() {
@@ -673,6 +690,7 @@ $('#clear-cart').onclick = () => {
   for (const id of Object.keys(cart)) {
     delete cart[id];
     if (inputNodes[id]) inputNodes[id].value = 0;
+    if (badgeCountNodes[id]) badgeCountNodes[id].textContent = '0';
     if (cardNodes[id]) cardNodes[id].classList.remove('selected');
   }
   updateCartUI();
@@ -689,6 +707,9 @@ function draw(data) {
 
     const card = document.createElement('article');
     card.className = 'dish';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `Add ${item.name} to order`);
 
     const media = document.createElement('div');
     media.className = 'dish-img';
@@ -697,7 +718,7 @@ function draw(data) {
       img.src = item.image;
       img.alt = item.name;
       img.loading = 'lazy';
-      img.onerror = () => { media.textContent = cat === 'drinks' ? '🥤' : '🍽️'; };
+      img.onerror = () => { media.textContent = cat === 'drinks' ? '🥤' : '🍽️'; media.append(tapCount); };
       media.append(img);
     } else {
       media.textContent = cat === 'drinks' ? '🥤' : '🍽️';
@@ -708,6 +729,11 @@ function draw(data) {
       badge.textContent = item.tag;
       media.append(badge);
     }
+
+    const tapCount = document.createElement('span');
+    tapCount.className = 'tap-count';
+    tapCount.textContent = '0';
+    media.append(tapCount);
 
     const body = document.createElement('div');
     body.className = 'dish-body';
@@ -754,19 +780,43 @@ function draw(data) {
 
     inputNodes[item.id] = input;
     cardNodes[item.id] = card;
+    badgeCountNodes[item.id] = tapCount;
 
-    const syncQty = () => {
-      const raw = parseInt(input.value, 10);
-      const q = Number.isFinite(raw) ? Math.max(0, Math.min(50, raw)) : 0;
-      if (q) cart[item.id] = q; else delete cart[item.id];
-      card.classList.toggle('selected', q > 0);
+    const setQty = q => {
+      const clamped = Math.max(0, Math.min(50, q));
+      if (clamped) cart[item.id] = clamped; else delete cart[item.id];
+      input.value = clamped;
+      tapCount.textContent = clamped;
+      card.classList.toggle('selected', clamped > 0);
       updateCartUI();
     };
-    input.oninput = syncQty;
+
+    // Pressing anywhere on the food card increases the count by 1
+    card.onclick = e => {
+      if (e.target.closest('.qty-wrap')) return;
+      setQty((cart[item.id] || 0) + 1);
+    };
+    card.onkeydown = e => {
+      if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        setQty((cart[item.id] || 0) + 1);
+      }
+    };
+
+    // Stop click bubbling so typing in the box doesn't add +1
+    qtyWrap.onclick = e => e.stopPropagation();
+
+    input.oninput = () => {
+      const raw = parseInt(input.value, 10);
+      const clamped = Number.isFinite(raw) ? Math.max(0, Math.min(50, raw)) : 0;
+      if (clamped) cart[item.id] = clamped; else delete cart[item.id];
+      tapCount.textContent = clamped;
+      card.classList.toggle('selected', clamped > 0);
+      updateCartUI();
+    };
     input.onchange = () => {
       const raw = parseInt(input.value, 10);
-      input.value = Number.isFinite(raw) ? Math.max(0, Math.min(50, raw)) : 0;
-      syncQty();
+      setQty(Number.isFinite(raw) ? raw : 0);
     };
 
     container.append(card);
@@ -811,7 +861,7 @@ function send(form, url, extra, key) {
       return;
     }
     if (body.items && !body.items.length) {
-      msg.textContent = say('Please enter a quantity on at least one dish.', 'እባክዎ ቢያንስ ለአንድ ምግብ ብዛት ያስገቡ።');
+      msg.textContent = say('Please tap or enter a quantity on at least one dish.', 'እባክዎ ቢያንስ አንድ ምግብ ይምረጡ።');
       return;
     }
 
