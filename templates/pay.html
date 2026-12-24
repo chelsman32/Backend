@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+Order #{{ o.id }}
+{% if o.status == 'cancelled' %}
+This order was cancelled.{% if o.paid %} Contact the restaurant about your refund.{% endif %}
+
+{% elif o.paid %}
+Payment received. Thank you.
+
+{% elif o.total is none %}
+We have your request. We will contact you with a price.
+
+{% else %}
+Total: {{ o.total|money }}
+
+Pay now
+Just paid? Reload this page in a moment.
+
+{% endif %} {% endblock %}
